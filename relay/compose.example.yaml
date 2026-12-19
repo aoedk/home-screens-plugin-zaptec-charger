@@ -1,0 +1,29 @@
+# Add the relay next to the Home Screens hub in the same compose.yaml, so the
+# hub reaches it by its service name. No port needs to be published: only the
+# hub talks to it. Put this folder (relay/) next to compose.yaml as ./zaptec-relay.
+services:
+  home-screens:
+    image: ghcr.io/home-screens/home-screens:latest
+    # ... your existing settings ...
+
+  zaptec-relay:
+    build: ./zaptec-relay
+    image: zaptec-relay:1.0.0
+    container_name: zaptec-relay
+    environment:
+      TZ: Europe/Copenhagen
+      STATE_CACHE_SECONDS: "20"
+      SESSION_CACHE_SECONDS: "600"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    restart: unless-stopped
+    # Uncomment only if something outside this compose project (e.g. a hub on
+    # another machine) must reach the relay. Then set the plugin's relay URL to
+    # http://<this-machine-ip>:8789 and firewall the port to the hub.
+    # ports:
+    #   - "8789:8789"
+
+# In Home Screens: Plugins → Installed → Zaptec Charger → Settings →
+# Relay URL = http://zaptec-relay:8789

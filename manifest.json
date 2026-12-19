@@ -1,0 +1,162 @@
+{
+  "id": "zaptec-charger",
+  "name": "Zaptec Charger",
+  "version": "1.0.0",
+  "description": "Shows your Zaptec EV charger (Go, Go 2, Pro, Home): whether a car is connected or charging, live power, energy this session, kWh today, this month and this year, and your recent charges, with shared states such as 'charging now' and power in kW for conditions. Needs a small relay (zaptec-relay) on the Pi or in Docker next to the hub, because Zaptec's username/password login can't be done by the Home Screens proxy; steps in the README. Unofficial.",
+  "author": "zaptec-charger",
+  "license": "MIT",
+  "minAppVersion": "1.16.0",
+  "moduleType": "zaptec-charger",
+  "category": "Personal",
+  "icon": "Zap",
+  "defaultConfig": {
+    "title": "",
+    "showTitle": true,
+    "showOnline": true,
+    "charger": "",
+    "periods": ["today", "month", "year"],
+    "recentCount": 3,
+    "showPhases": false,
+    "showUpdated": false,
+    "compact": false
+  },
+  "defaultSize": {
+    "w": 520,
+    "h": 420
+  },
+  "defaultStyle": {
+    "padding": 18,
+    "backgroundColor": "rgba(0, 0, 0, 0.45)"
+  },
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "Title",
+        "description": "Empty = the charger's name",
+        "ui:widget": "text",
+        "ui:placeholder": "EV charger",
+        "ui:group": "Content"
+      },
+      "showTitle": {
+        "type": "boolean",
+        "title": "Show title",
+        "ui:widget": "toggle",
+        "ui:group": "Content"
+      },
+      "showOnline": {
+        "type": "boolean",
+        "title": "Show online/offline",
+        "ui:widget": "toggle",
+        "ui:group": "Content"
+      },
+      "charger": {
+        "type": "string",
+        "title": "Charger",
+        "description": "Its name or serial number (e.g. ZAP012345). Empty = every charger on the account.",
+        "ui:widget": "text",
+        "ui:placeholder": "All chargers",
+        "ui:group": "Content"
+      },
+      "periods": {
+        "type": "array",
+        "title": "Energy",
+        "description": "kWh charged, counted by when each charge ended. The charge in progress counts as now.",
+        "ui:widget": "multiselect",
+        "items": { "type": "string" },
+        "enum": ["today", "month", "lastMonth", "year"],
+        "enumLabels": ["Today", "This month", "Last month", "This year"],
+        "ui:group": "Content"
+      },
+      "recentCount": {
+        "type": "number",
+        "title": "Recent charges",
+        "description": "0 hides the list",
+        "minimum": 0,
+        "maximum": 10,
+        "ui:widget": "slider",
+        "ui:step": 1,
+        "ui:group": "Content"
+      },
+      "showPhases": {
+        "type": "boolean",
+        "title": "Show current per phase",
+        "ui:widget": "toggle",
+        "ui:group": "Appearance"
+      },
+      "showUpdated": {
+        "type": "boolean",
+        "title": "Show time of last update",
+        "ui:widget": "toggle",
+        "ui:group": "Appearance"
+      },
+      "compact": {
+        "type": "boolean",
+        "title": "Compact layout",
+        "ui:widget": "toggle",
+        "ui:group": "Appearance"
+      }
+    }
+  },
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "relayUrl": {
+        "type": "string",
+        "title": "Relay URL",
+        "description": "Where zaptec-relay runs, seen from the Home Screens hub. Docker next to the hub: http://zaptec-relay:8789. Same Raspberry Pi as the hub: http://127.0.0.1:8789. Another machine: http://<its-ip>:8789.",
+        "ui:widget": "text",
+        "ui:placeholder": "http://zaptec-relay:8789",
+        "default": ""
+      },
+      "pollSeconds": {
+        "type": "number",
+        "title": "Refresh every (seconds)",
+        "minimum": 20,
+        "maximum": 600,
+        "ui:widget": "slider",
+        "ui:step": 10,
+        "default": 60
+      }
+    }
+  },
+  "secrets": [
+    {
+      "key": "zaptec_username",
+      "label": "Zaptec username (email)",
+      "description": "The email you sign in to the Zaptec app or portal.zaptec.com with. A separate Zaptec user with access to the charger is best.",
+      "required": true,
+      "placeholder": "you@example.com"
+    },
+    {
+      "key": "zaptec_password",
+      "label": "Zaptec password",
+      "description": "Sent only to your own zaptec-relay, which uses it to log in to Zaptec and never stores it.",
+      "required": true,
+      "placeholder": "••••••••"
+    }
+  ],
+  "allowedDomains": ["*"],
+  "permissions": ["network", "secrets", "localNetwork"],
+  "translations": {
+    "en-US": "translations/en-US.json",
+    "da-DK": "translations/da-DK.json"
+  },
+  "providesState": [
+    { "key": "status", "label": "Charger status", "sampleValues": ["charging", "requesting", "finished", "disconnected", "offline"] },
+    { "key": "charging", "label": "Charging now", "sampleValues": ["true", "false"] },
+    { "key": "car_connected", "label": "Car connected", "sampleValues": ["true", "false"] },
+    { "key": "power_kw", "label": "Charging power (kW)", "sampleValues": ["0", "3.7", "7.4", "11"] },
+    { "key": "session_kwh", "label": "Energy this session (kWh)", "sampleValues": ["0", "12.5"] },
+    { "key": "today_kwh", "label": "Energy today (kWh)", "sampleValues": ["0", "18.2"] },
+    { "key": "month_kwh", "label": "Energy this month (kWh)", "sampleValues": ["0", "240"] },
+    { "key": "connection", "label": "Connection", "sampleValues": ["ok", "problem"] }
+  ],
+  "exports": {
+    "component": "default",
+    "stateProvider": "StateProvider"
+  },
+  "dataRequirements": [],
+  "prefetchUrl": null
+}
